@@ -142,13 +142,6 @@ a.tile__badge:hover { background: rgba(255, 255, 255, .35); color: #fff; }
   .tile:hover .tile__img { transform: none; }
 }
 
-/* ---------- サイドバー（一覧の下に横並び） ---------- */
-.tiles-sidebar { margin-top: 2.5rem; }
-.tiles-sidebar .sidebar {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--tile-gap);
-}
-
 /* ---------- サイドバーの項目（最近の投稿・カテゴリー・プラグインのウィジェットなど）を色付きのタイルに ----------
    項目の中だけ本体の CSS 変数を「色地に白」の配色に置き換えているので、
    本体のウィジェットも、CSS 変数を使っているプラグインのウィジェットも、そのまま色地に合う。 */
@@ -178,7 +171,6 @@ a.tile__badge:hover { background: rgba(255, 255, 255, .35); color: #fff; }
   background: var(--w-bg);
   color: var(--c-text);
 }
-@media (min-width: 601px) { .tiles-sidebar .sidebar > .widget { min-height: 220px; } }
 .sidebar > .widget:nth-child(6n+2) { --w-bg: var(--tile-c1); }
 .sidebar > .widget:nth-child(6n+3) { --w-bg: var(--tile-c2); }
 .sidebar > .widget:nth-child(6n+4) { --w-bg: var(--tile-c3); }
