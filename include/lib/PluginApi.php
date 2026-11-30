@@ -191,7 +191,9 @@ final class PluginApi
         if (!preg_match('#^[A-Za-z0-9_\-/]+$#', $template) || str_contains($template, '..')) {
             throw new InvalidArgumentException("テンプレート名が正しくありません: $template");
         }
-        return render_file($this->dir . '/views/' . $template . '.php', $vars + ['api' => $this]);
+        // 使用中のテーマに views/plugins/{ID}/{$template}.php があればそちら
+        $file = Theme::pluginViewFile($this->id, $template) ?? $this->dir . '/views/' . $template . '.php';
+        return render_file($file, $vars + ['api' => $this]);
     }
 
     /* ---------------- URL ---------------- */

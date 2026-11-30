@@ -16,6 +16,10 @@ $GLOBALS['__path'] = $path;
 if (str_starts_with($path, '/plugin-assets/')) {
     Plugins::serveAsset($path);
 }
+// テーマの静的ファイル（同上。include/themes/{ID}/assets/ 内のみ）
+if (str_starts_with($path, '/theme-assets/')) {
+    Theme::serveAsset($path);
+}
 
 // 有効なプラグインを起動（ページ・ウィジェット・メニューの登録）
 Plugins::boot();
@@ -67,6 +71,7 @@ $r->get('/admin/settings', [AdminController::class, 'settings']);
 $r->post('/admin/settings', [AdminController::class, 'saveSettings']);
 $r->post('/admin/settings/sidebar', [AdminController::class, 'saveSidebar']);
 $r->post('/admin/settings/nav', [AdminController::class, 'saveNav']);
+$r->post('/admin/settings/theme', [AdminController::class, 'saveTheme']);
 $r->get('/admin/account', [AdminController::class, 'account']);
 $r->post('/admin/account', [AdminController::class, 'saveAccount']);
 

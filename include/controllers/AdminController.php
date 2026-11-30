@@ -75,7 +75,25 @@ final class AdminController
             'sidebar'   => Layout::sidebar(),
             'navLinks'  => Layout::navDefs(),
             'hiddenNav' => Layout::hiddenNav(),
+            'themes'     => Theme::all(),
+            'theme'      => Theme::active(),
+            'savedTheme' => App::setting('theme'),
         ], 'admin/layout');
+    }
+
+    /** 閲覧側のテーマ */
+    public function saveTheme(): void
+    {
+        require_role('admin');
+        $id = input('theme');
+        if (!Theme::select($id)) {
+            flash('error', '選んだテーマが見つかりません。');
+        } else {
+            $name = $id === '' ? '既定' : (Theme::manifest($id)['name'] ?? $id);
+            flash('success', 'テーマを「' . $name . '」に変更しました。');
+        }
+        header('Location: ' . url('/admin/settings') . '#theme', true, 303);
+        exit;
     }
 
     /** サイドバーの項目の並び順・表示 */

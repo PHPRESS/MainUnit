@@ -65,6 +65,12 @@ function asset(string $path): string
     return url('assets/' . $path) . '?v=' . $ver;
 }
 
+/** 閲覧側のアセットの URL。使用中のテーマに同じパスのファイルがあればそちら（Theme::asset()） */
+function theme_asset(string $path): string
+{
+    return Theme::asset($path);
+}
+
 function post_url(int|string $id): string
 {
     return url('/post/' . (int) $id);
@@ -151,9 +157,10 @@ function json_response(array $data, int $status = 200): never
  * ビュー
  * ------------------------------------------------------------------ */
 
+/** include/views/{$template}.php を描画（使用中のテーマに同じ名前のビューがあればそちら。admin/ は除く） */
 function render(string $template, array $vars = []): string
 {
-    return render_file(INC . '/views/' . $template . '.php', $vars);
+    return render_file(Theme::viewFile($template), $vars);
 }
 
 /** 任意のパスのテンプレートを描画（プラグインのテンプレート用） */

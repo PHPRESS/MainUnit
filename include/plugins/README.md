@@ -73,6 +73,10 @@ return [
 - `/admin`・`/post`・`/media`・`/login` など本体が使っているパスは登録できません。
 - 本体のページの見た目に合わせたいときは、`page-heading`・`entry`・`btn`・`form-control`・`widget-list` などの本体の CSS クラスが使えます。
 - インラインの `<script>` や `style` 属性は CSP で禁止されています。JS・CSS は `assets/` に置いて `addScript()` / `addStyle()` で読み込んでください。
+- CSS の色は、`var(--c-text)`・`var(--c-surface)`・`var(--c-border)`・`var(--c-primary)` などの本体の CSS 変数を使ってください。
+  サイトの[テーマ](../themes/README.md)（ダークテーマなど）を変えたときも、見た目が合うようになります。
+- テーマで `views/plugins/{プラグインID}/{テンプレート名}.php` を用意すると、`$api->render()` / `$api->view()` のテンプレートが差し替えられます。
+  テンプレートに渡す変数の名前を変えるときは注意してください。
 
 ## 認証プラグイン
 

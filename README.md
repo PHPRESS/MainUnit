@@ -30,6 +30,7 @@ blog/
    ├─ controllers/      画面ごとの処理
    ├─ views/            HTML テンプレート
    ├─ plugins/          プラグインを置く場所（作り方は plugins/README.md）
+   ├─ themes/           テーマ（閲覧側の見た目）を置く場所（作り方は themes/README.md）
    └─ data/             ← 自動作成。サーバー移行時はこのフォルダごとコピー
       ├─ blog.sqlite    データベース
       ├─ backup/        DB のバックアップ
@@ -147,6 +148,20 @@ WordPress のクラシックエディター（テキストモード）に近い�
 方式ごとに使えるサイトモード（一般公開サイト・会員限定サイト）を選べます。既定は一般公開サイト向けです。
 クライアントシークレットなどの秘密情報は、`config.php` の `'plugins' => ['{プラグインID}' => [...]]` に書きます。
 作り方は [include/plugins/README.md](include/plugins/README.md#認証プラグイン) を参照してください。
+
+## テーマ
+
+閲覧側の見た目は、テーマで切り替えられます。管理画面の「サイト設定」→「テーマ」（管理者のみ）で選びます。
+既定のテーマは本体の標準のデザインで、管理画面の見た目はテーマを変えても変わりません。
+
+- テーマは `include/themes/{テーマID}/` に置きます。付属のサンプルは `forest`（色違い）と `dark`（ダーク）です。
+- 色・フォント・余白は `public/assets/css/base.css` の CSS 変数にまとめてあり、テーマの `assets/css/theme.css` で
+  変数を上書きするだけで見た目を変えられます。
+- 本体のビュー（`include/views/`）やアセット（`public/assets/`）と同じ名前のファイルをテーマに置くと、そちらが使われます。
+  テーマに無いものは本体の既定を使います。プラグインのビューも `views/plugins/{プラグインID}/` で差し替えられます。
+- テーマの静的ファイルは `/theme-assets/{テーマID}/...` から配信します（`assets/` の中の CSS・JS・画像・フォントなどのみ）。
+
+作り方は [include/themes/README.md](include/themes/README.md) を参照してください。
 
 ## セキュリティ対策
 

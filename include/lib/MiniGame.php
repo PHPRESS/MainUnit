@@ -211,7 +211,7 @@ final class MiniGame
 
     private function styles(): void
     {
-        Plugins::addStyle(asset('css/minigame.css'));
+        Plugins::addStyle(theme_asset('css/minigame.css'));
         if (is_file($this->api->dir . '/assets/game.css')) {
             $this->api->addStyle('game.css');
         }

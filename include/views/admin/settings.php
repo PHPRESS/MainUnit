@@ -4,6 +4,9 @@
  * @var array $sidebar   Layout::sidebar()
  * @var array $navLinks  Layout::navDefs()
  * @var array $hiddenNav Layout::hiddenNav()
+ * @var array $themes    Theme::all()
+ * @var string $theme      使用中のテーマの ID（'' は既定）
+ * @var string $savedTheme 設定に保存されているテーマの ID
  */
 ?>
 <div class="adm-head">
@@ -44,6 +47,35 @@
         管理者のコメントは常にすぐ表示されます。
       </p>
     </div>
+    <button class="btn btn--primary" type="submit">保存</button>
+  </form>
+</section>
+
+<section class="panel panel--narrow" id="theme">
+  <h2 class="panel__title">テーマ</h2>
+  <p class="muted small">
+    閲覧側（記事の一覧・記事・ログイン画面など）の見た目を選べます。管理画面の見た目は変わりません。
+    テーマは include/themes/ に置きます（作り方は include/themes/README.md）。
+  </p>
+  <form method="post" action="<?= e(url('/admin/settings/theme')) ?>">
+    <?= csrf_field() ?>
+    <label class="check">
+      <input type="radio" name="theme" value=""<?= $theme === '' ? ' checked' : '' ?>>
+      <span><strong>既定</strong> <span class="muted small">（本体の標準のデザイン）</span></span>
+    </label>
+    <?php foreach ($themes as $t): ?>
+      <label class="check">
+        <input type="radio" name="theme" value="<?= e($t['id']) ?>"<?= $theme === $t['id'] ? ' checked' : '' ?>>
+        <span>
+          <strong><?= e($t['name']) ?></strong>
+          <span class="muted small">（<?= e($t['id']) ?><?= $t['version'] !== '' ? ' ・ ' . e($t['version']) : '' ?><?= $t['author'] !== '' ? ' ・ ' . e($t['author']) : '' ?>）</span>
+          <?php if ($t['description'] !== ''): ?><br><span class="muted small"><?= e($t['description']) ?></span><?php endif; ?>
+        </span>
+      </label>
+    <?php endforeach; ?>
+    <?php if ($savedTheme !== '' && $theme === ''): ?>
+      <p class="alert alert--error small">設定されているテーマ「<?= e($savedTheme) ?>」が見つからないため、既定のテーマで表示しています。</p>
+    <?php endif; ?>
     <button class="btn btn--primary" type="submit">保存</button>
   </form>
 </section>

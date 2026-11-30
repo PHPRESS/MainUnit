@@ -408,7 +408,8 @@ final class Plugins
      * プラグインの静的ファイル（include/plugins/{ID}/assets/ 内）
      * --------------------------------------------------------------- */
 
-    private const ASSET_TYPES = [
+    /** 静的ファイルとして配信できる拡張子と Content-Type（テーマのアセットでも使う） */
+    public const ASSET_TYPES = [
         'css' => 'text/css; charset=UTF-8', 'js' => 'text/javascript; charset=UTF-8', 'json' => 'application/json',
         'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'gif' => 'image/gif',
         'webp' => 'image/webp', 'svg' => 'image/svg+xml', 'ico' => 'image/x-icon',

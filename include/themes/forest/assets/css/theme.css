@@ -1,0 +1,52 @@
+/* ==========================================================================
+   フォレスト — 生成り × 深緑の色違いテーマ
+   本体の CSS 変数（public/assets/css/base.css の :root）を上書きしています。
+   ========================================================================== */
+:root {
+  --c-bg: #f6f3ea;
+  --c-surface: #fffdf8;
+  --c-surface-muted: #efebdf;
+  --c-subtle: #ebe6d8;
+  --c-text: #23291f;
+  --c-text-soft: #4b5443;
+  --c-muted: #5f6756;
+  --c-placeholder: #cfc8b4;
+  --c-ink: #2f4a32;
+  --c-ink-hover: #3f6143;
+  --c-border: #e2dccb;
+  --c-border-strong: #c9c1aa;
+  --c-input-bg: #fffdf8;
+  --c-header-bg: rgba(255, 253, 248, .95);
+  --c-chip-bg: #faf7ef;
+
+  --c-primary: #2e7d4f;
+  --c-primary-dark: #22603c;
+  --c-primary-soft: #e3f1e7;
+  --c-primary-border: #b9dcc4;
+  --c-focus-ring: rgba(46, 125, 79, .2);
+  --c-focus-ring-soft: rgba(46, 125, 79, .16);
+
+  --c-quote-bg: #f1eee3;
+  --c-quote-text: #4b5443;
+  --c-pre-bg: #1f2a20;
+  --c-pre-text: #e6eadf;
+  --c-table-head-bg: #f1eee3;
+
+  --c-footer-bg: #24382a;
+  --c-footer-text: #c3cdb9;
+  --c-footer-muted: #93a08a;
+  --c-footer-line: #4b5f4c;
+  --c-footer-link-hover: #eef2e8;
+
+  --radius: 12px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(47, 74, 50, .06);
+
+  --font-heading: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
+}
+
+/* 変数だけでは変えられない細かい部分も、テーマの CSS で上書きできます */
+.entry-content h2 { border-bottom-width: 3px; border-bottom-style: double; }
+.widget__title { border-bottom-width: 1px; }
+.page-heading__label { color: var(--c-primary); }
+.site-footer__desc { margin: 0; width: 100%; text-align: center; font-size: .78rem; color: var(--c-footer-muted); }

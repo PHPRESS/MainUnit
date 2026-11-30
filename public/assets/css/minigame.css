@@ -4,7 +4,7 @@
 .mg-tabs { display: flex; gap: .25rem; margin-left: auto; }
 .mg-tabs__item { padding: .35rem .9rem; border-radius: 999px; font-size: .9rem; font-weight: 600; color: var(--c-muted); text-decoration: none; }
 .mg-tabs__item:hover { background: var(--c-primary-soft); color: var(--c-primary-dark); }
-.mg-tabs__item.is-active { background: var(--c-ink); color: #fff; }
+.mg-tabs__item.is-active { background: var(--c-ink); color: var(--c-on-ink); }
 
 .mg-stats { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-bottom: .5rem; font-size: .95rem; color: var(--c-muted); }
 .mg-stats strong { color: var(--c-text); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
@@ -13,7 +13,7 @@
   position: absolute; inset: 0; z-index: 5;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
   padding: 1rem; text-align: center;
-  background: rgba(255, 255, 255, .94); border-radius: var(--radius-sm);
+  background: var(--c-overlay, rgba(255, 255, 255, .94)); border-radius: var(--radius-sm);
   -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
 }
 .mg-over[hidden] { display: none; }
@@ -53,7 +53,7 @@
 
 .mg-w-list { margin: 0; padding: 0; list-style: none; counter-reset: mg; }
 .mg-w-list li { display: flex; align-items: baseline; gap: .5rem; padding: .3rem 0; border-bottom: 1px dashed var(--c-border); counter-increment: mg; font-size: .9rem; }
-.mg-w-list li::before { content: counter(mg); flex: none; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; text-align: center; font-size: .75rem; font-weight: 700; color: #fff; background: var(--c-ink); border-radius: 50%; }
+.mg-w-list li::before { content: counter(mg); flex: none; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; text-align: center; font-size: .75rem; font-weight: 700; color: var(--c-on-ink); background: var(--c-ink); border-radius: 50%; }
 .mg-w-list__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mg-w-list__score { font-weight: 700; font-variant-numeric: tabular-nums; }
 .mg-w-links { display: flex; align-items: center; gap: .8rem; margin: .6rem 0 0; font-size: .9rem; }
