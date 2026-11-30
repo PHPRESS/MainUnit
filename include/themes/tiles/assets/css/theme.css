@@ -1,0 +1,157 @@
+/* ==========================================================================
+   タイル — 記事の一覧をタイル状に並べるテーマ
+   一覧のビュー（views/front/list.php・views/front/_card.php）を差し替え、
+   ここでタイルの見た目と、本体の CSS 変数の上書きをしている。
+   ========================================================================== */
+:root {
+  --c-bg: #f1f1f3;
+  --c-surface: #ffffff;
+  --c-ink: #111114;
+  --c-ink-hover: #33333a;
+  --c-primary: #0f766e;
+  --c-primary-dark: #115e59;
+  --c-primary-soft: #ccfbf1;
+  --c-primary-border: #99f6e4;
+  --c-focus-ring: rgba(15, 118, 110, .2);
+  --c-focus-ring-soft: rgba(15, 118, 110, .16);
+  --radius: 4px;
+  --radius-sm: 2px;
+  --container-width: 1280px;
+  --card-gap: 1rem;
+
+  /* タイルの色（アイキャッチ画像が無い記事。記事 ID ごとに順番に使う） */
+  --tile-c0: #0f766e;
+  --tile-c1: #1d4ed8;
+  --tile-c2: #7e22ce;
+  --tile-c3: #c2410c;
+  --tile-c4: #be123c;
+  --tile-c5: #4d7c0f;
+  --tile-gap: 10px;
+  --tile-min: 220px;   /* タイルの最小の幅（画面の幅に合わせて列の数が変わる） */
+}
+
+/* ---------- タイルの並び ---------- */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-min), 1fr));
+  grid-auto-flow: dense;
+  gap: var(--tile-gap);
+}
+@media (max-width: 600px) {
+  .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+}
+
+/* ---------- タイル ---------- */
+.tile {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  aspect-ratio: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--tile-c0);
+  color: #fff;
+  isolation: isolate;
+}
+.tile--c1 { background: var(--tile-c1); }
+.tile--c2 { background: var(--tile-c2); }
+.tile--c3 { background: var(--tile-c3); }
+.tile--c4 { background: var(--tile-c4); }
+.tile--c5 { background: var(--tile-c5); }
+.tile--featured { grid-column: span 2; grid-row: span 2; }
+.tile--sticky { border-top: 4px solid var(--c-accent); }
+
+/* 画像があるタイル：画像を敷き、文字が読めるよう下側を暗くする */
+.tile--image { background: #18181b; }
+.tile__img {
+  position: absolute; inset: 0; z-index: -2;
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .4s var(--ease);
+}
+.tile--image::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to top, rgba(0, 0, 0, .78) 0%, rgba(0, 0, 0, .35) 45%, rgba(0, 0, 0, 0) 75%);
+}
+
+/* 画像が無いタイル：タイトルの 1 文字目を大きく薄く */
+.tile__initial {
+  position: absolute; top: -.12em; right: -.05em; z-index: -1;
+  font-size: 9rem; font-weight: 800; line-height: 1;
+  color: rgba(255, 255, 255, .16);
+  pointer-events: none;
+}
+.tile--featured .tile__initial { font-size: 18rem; }
+
+.tile__body { padding: .9rem 1rem 1rem; min-width: 0; }
+.tile--featured .tile__body { padding: 1.4rem 1.6rem 1.5rem; }
+
+.tile__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: .75rem; }
+.tile__badge {
+  position: relative; z-index: 2;
+  display: inline-block; padding: 0 .5em;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, .2); color: #fff;
+  font-weight: 700; line-height: 1.7; text-decoration: none;
+}
+a.tile__badge:hover { background: rgba(255, 255, 255, .35); color: #fff; }
+.tile__badge--sticky { background: var(--c-accent); }
+.tile__date { opacity: .85; font-variant-numeric: tabular-nums; }
+
+.tile__title {
+  margin: .35rem 0 0;
+  font-size: 1.02rem; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tile--featured .tile__title { font-size: 1.6rem; line-height: 1.35; -webkit-line-clamp: 3; }
+.tile__link { color: #fff; text-decoration: none; }
+.tile__link:hover { color: #fff; }
+/* タイル全体をクリックできるように、タイトルのリンクを広げる */
+.tile__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.tile__link:focus-visible { outline: none; }
+.tile:has(.tile__link:focus-visible) { outline: 3px solid var(--c-primary); outline-offset: 2px; }
+
+.tile__excerpt {
+  margin: .5rem 0 0; font-size: .9rem; line-height: 1.7; opacity: .9;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tile__foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .6rem;
+  max-height: 1.6em; margin-top: .4rem; overflow: hidden;
+  font-size: .75rem;
+}
+.tile__tag { position: relative; z-index: 2; color: rgba(255, 255, 255, .85); text-decoration: none; }
+.tile__tag:hover { color: #fff; text-decoration: underline; }
+.tile__comments { display: inline-flex; align-items: center; gap: .25em; margin-left: auto; opacity: .85; }
+
+.tile:hover .tile__img { transform: scale(1.05); }
+.tile:not(.tile--image):hover { filter: brightness(1.08); }
+
+@media (max-width: 600px) {
+  .tile__body { padding: .6rem .65rem .7rem; }
+  .tile__title { font-size: .88rem; -webkit-line-clamp: 4; }
+  .tile__meta { font-size: .68rem; }
+  .tile__date { display: none; }
+  .tile__foot { display: none; }
+  .tile__initial { font-size: 6rem; }
+  .tile--featured .tile__body { padding: 1rem; }
+  .tile--featured .tile__title { font-size: 1.2rem; }
+  .tile--featured .tile__date, .tile--featured .tile__foot { display: flex; }
+  .tile--featured .tile__initial { font-size: 12rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile:hover .tile__img { transform: none; }
+}
+
+/* ---------- サイドバー（一覧の下に横並び） ---------- */
+.tiles-sidebar { margin-top: 2.5rem; }
+.tiles-sidebar .sidebar {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-items: start;
+}
+
+/* ---------- 本体の部品をタイルの見た目に寄せる ---------- */
+.site-header { border-bottom: 0; box-shadow: 0 1px 0 var(--c-border); }
+.widget { border: 0; border-top: 4px solid var(--c-ink); border-radius: var(--radius); }
+.widget__title { border-bottom: 0; padding-bottom: 0; text-transform: uppercase; }
+.entry, .comments, .post-nav__item { border: 0; }
+.page-heading__title { font-weight: 800; }
