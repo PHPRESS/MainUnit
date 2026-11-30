@@ -244,6 +244,10 @@
 .auth-providers .btn--block { justify-content: center; padding: .7em 1em; font-size: 1rem; }
 .auth-sep { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0 1rem; font-size: .8rem; color: var(--c-muted); }
 .auth-sep::before, .auth-sep::after { content: ""; flex: 1; border-top: 1px solid var(--c-border); }
+.auth-more { margin-top: 1.25rem; }
+.auth-more > summary { font-size: .8rem; color: var(--c-muted); text-align: center; cursor: pointer; }
+.auth-more > summary:hover { color: var(--c-text); }
+.auth-more[open] > summary { margin-bottom: 1rem; }
 
 /* ---------- 画像の拡大表示（ライトボックス） ---------- */
 .entry-content a img, .entry__eyecatch img { cursor: zoom-in; }

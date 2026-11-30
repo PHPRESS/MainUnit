@@ -24,8 +24,12 @@ final class Auth
         return in_array($role, self::EXTERNAL_ROLES, true) ? $role : $default;
     }
 
-    private const MAX_FAIL_PER_USER = 5;
+    /** 同じユーザー名・同じ IP からの失敗の上限（他人の IP からの失敗では本人はロックされない） */
+    private const MAX_FAIL_PER_USER_IP = 5;
+    /** 同じ IP からの失敗の上限（ユーザー名を問わない） */
     private const MAX_FAIL_PER_IP = 20;
+    /** 同じユーザー名への失敗の上限（IP を問わない）。多数の IP からの総当たりを止める最後の歯止め */
+    private const MAX_FAIL_PER_USER = 100;
     private const LOCK_SECONDS = 900;
     /** redirect 型の認証で、IdP から戻るまでの制限時間 */
     private const STATE_TTL = 600;
@@ -323,7 +327,7 @@ final class Auth
         return null;
     }
 
-    /** @param list<string> $lockNames 成功したので失敗回数を消す名前 */
+    /** @param list<string> $lockNames 成功したので、この IP での失敗回数を消す名前 */
     public static function login(array $user, array $lockNames = []): void
     {
         session_regenerate_id(true);
@@ -333,7 +337,8 @@ final class Auth
         db_exec('UPDATE users SET last_login_at = ? WHERE id = ?', [now(), $user['id']]);
         foreach ($lockNames as $name) {
             if ($name !== '') {
-                db_exec('DELETE FROM login_attempts WHERE username = ?', [$name]);
+                // 消すのはこの IP の分だけ（ほかの IP からの総当たりの記録は残す）
+                db_exec('DELETE FROM login_attempts WHERE username = ? AND ip = ?', [$name, self::ip()]);
             }
         }
         self::$user = $user;
@@ -351,7 +356,9 @@ final class Auth
     }
 
     /* ---------------------------------------------------------------
-     * ログイン失敗のロック（15 分間に同じユーザー名で 5 回、同じ IP で 20 回）
+     * ログイン失敗のロック（15 分間に、同じユーザー名・同じ IP で 5 回、同じ IP で 20 回、同じユーザー名で 100 回）。
+     * ユーザー名だけで数えると、他人がわざと失敗するだけで本人（管理者など）をロックできてしまうので、
+     * ふだんのロックはユーザー名と IP の組み合わせで数える。
      * --------------------------------------------------------------- */
 
     private static function ip(): string
@@ -365,8 +372,12 @@ final class Auth
         $since = time() - self::LOCK_SECONDS;
         db_exec('DELETE FROM login_attempts WHERE attempted_at < ?', [$since]);
         $in = implode(',', array_fill(0, count($names), '?'));
+        $byUserIp = (int) db_val("SELECT COUNT(*) FROM login_attempts WHERE username IN ($in) AND ip = ? AND attempted_at >= ?", [...$names, $ip, $since]);
+        if ($byUserIp >= self::MAX_FAIL_PER_USER_IP || self::isIpLocked($ip)) {
+            return true;
+        }
         $byUser = (int) db_val("SELECT COUNT(*) FROM login_attempts WHERE username IN ($in) AND attempted_at >= ?", [...$names, $since]);
-        return $byUser >= self::MAX_FAIL_PER_USER || self::isIpLocked($ip);
+        return $byUser >= self::MAX_FAIL_PER_USER;
     }
 
     private static function isIpLocked(string $ip): bool
