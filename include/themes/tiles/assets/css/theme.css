@@ -146,13 +146,54 @@ a.tile__badge:hover { background: rgba(255, 255, 255, .35); color: #fff; }
 .tiles-sidebar { margin-top: 2.5rem; }
 .tiles-sidebar .sidebar {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  align-items: start;
+  gap: var(--tile-gap);
 }
+
+/* ---------- サイドバーの項目（最近の投稿・カテゴリー・プラグインのウィジェットなど）を色付きのタイルに ----------
+   項目の中だけ本体の CSS 変数を「色地に白」の配色に置き換えているので、
+   本体のウィジェットも、CSS 変数を使っているプラグインのウィジェットも、そのまま色地に合う。 */
+.sidebar { gap: var(--tile-gap); }
+.sidebar > .widget {
+  --w-bg: var(--tile-c0);
+  --c-text: #ffffff;
+  --c-text-soft: rgba(255, 255, 255, .85);
+  --c-muted: rgba(255, 255, 255, .78);
+  --c-placeholder: rgba(255, 255, 255, .4);
+  --c-border: rgba(255, 255, 255, .22);
+  --c-border-strong: rgba(255, 255, 255, .5);
+  --c-surface: transparent;
+  --c-surface-muted: rgba(255, 255, 255, .16);
+  --c-subtle: rgba(255, 255, 255, .2);
+  --c-chip-bg: rgba(255, 255, 255, .12);
+  --c-input-bg: rgba(255, 255, 255, .95);
+  --c-ink: #ffffff;
+  --c-ink-hover: rgba(255, 255, 255, .85);
+  --c-on-ink: var(--w-bg);
+  --c-primary: #ffffff;
+  --c-primary-dark: #ffffff;
+  --c-primary-soft: rgba(255, 255, 255, .2);
+  position: relative;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 0; border-radius: var(--radius);
+  background: var(--w-bg);
+  color: var(--c-text);
+}
+@media (min-width: 601px) { .tiles-sidebar .sidebar > .widget { min-height: 220px; } }
+.sidebar > .widget:nth-child(6n+2) { --w-bg: var(--tile-c1); }
+.sidebar > .widget:nth-child(6n+3) { --w-bg: var(--tile-c2); }
+.sidebar > .widget:nth-child(6n+4) { --w-bg: var(--tile-c3); }
+.sidebar > .widget:nth-child(6n+5) { --w-bg: var(--tile-c4); }
+.sidebar > .widget:nth-child(6n+6) { --w-bg: var(--tile-c5); }
+.widget__title {
+  margin-bottom: .8rem; padding-bottom: 0; border-bottom: 0;
+  font-size: 1.05rem; font-weight: 800; letter-spacing: .06em;
+}
+.sidebar > .widget a:not(.btn) { color: #fff; }
+.sidebar > .widget .widget-list__link:hover .widget-list__text { color: #fff; text-decoration: underline; }
+.sidebar > .widget .btn--primary:hover { filter: brightness(.95); }
 
 /* ---------- 本体の部品をタイルの見た目に寄せる ---------- */
 .site-header { border-bottom: 0; box-shadow: 0 1px 0 var(--c-border); }
-.widget { border: 0; border-top: 4px solid var(--c-ink); border-radius: var(--radius); }
-.widget__title { border-bottom: 0; padding-bottom: 0; text-transform: uppercase; }
 .entry, .comments, .post-nav__item { border: 0; }
 .page-heading__title { font-weight: 800; }
 
@@ -197,5 +238,5 @@ a.tile__badge:hover { background: rgba(255, 255, 255, .35); color: #fff; }
   color: var(--c-text); background: var(--c-surface-muted); border: 0;
 }
 .mg-w-links a:hover { color: var(--c-on-ink); background: var(--c-ink); }
-.mg-w-links a.btn { color: #fff; background: var(--c-primary); }
-.mg-w-links a.btn:hover { background: var(--c-primary-dark); }
+.mg-w-links a.btn { color: var(--c-on-ink); background: var(--c-ink); }
+.mg-w-links a.btn:hover { filter: brightness(.92); }
