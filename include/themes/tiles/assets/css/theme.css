@@ -155,3 +155,47 @@ a.tile__badge:hover { background: rgba(255, 255, 255, .35); color: #fff; }
 .widget__title { border-bottom: 0; padding-bottom: 0; text-transform: uppercase; }
 .entry, .comments, .post-nav__item { border: 0; }
 .page-heading__title { font-weight: 800; }
+
+/* ---------- メニューもタイル（ブロック）に ---------- */
+/* ヘッダーのメニュー（本体の「ホーム」と、プラグインが追加したリンク）を色付きのブロックにする */
+.site-nav__list { gap: 4px; }
+.site-nav__link {
+  border-radius: var(--radius-sm);
+  font-weight: 700; color: #fff;
+  background: var(--c-ink);
+  transition: filter .15s var(--ease);
+}
+.site-nav__list li:nth-child(6n+2) .site-nav__link { background: var(--tile-c0); }
+.site-nav__list li:nth-child(6n+3) .site-nav__link { background: var(--tile-c1); }
+.site-nav__list li:nth-child(6n+4) .site-nav__link { background: var(--tile-c2); }
+.site-nav__list li:nth-child(6n+5) .site-nav__link { background: var(--tile-c3); }
+.site-nav__list li:nth-child(6n+6) .site-nav__link { background: var(--tile-c4); }
+.site-nav__list li:nth-child(6n+7) .site-nav__link { background: var(--tile-c5); }
+.site-nav__list .site-nav__link:hover { color: #fff; filter: brightness(1.15); }
+/* 右側（管理画面・ログイン・ログアウト）は枠だけのブロック */
+.site-nav__tools .site-nav__link { color: var(--c-text); background: transparent; box-shadow: inset 0 0 0 2px var(--c-ink); }
+.site-nav__tools .site-nav__link:hover { color: var(--c-on-ink); background: var(--c-ink); }
+.site-nav__tools .site-nav__link--admin { color: var(--c-primary); box-shadow: inset 0 0 0 2px var(--c-primary); }
+.site-nav__tools .site-nav__link--admin:hover { color: #fff; background: var(--c-primary); }
+.search-mini { border-radius: var(--radius-sm); }
+@media (max-width: 900px) {
+  /* スマホのメニューは 2 列のタイル */
+  .site-nav__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-nav__list .site-nav__link { display: flex; align-items: flex-end; min-height: 64px; padding: .5rem .7rem; }
+  .site-nav__tools { gap: 4px; }
+}
+
+/* ミニゲームの「遊ぶ／ランキング」の切り替えとサイドバーのリンク */
+.mg-tabs { gap: 4px; }
+.mg-tabs__item { border-radius: var(--radius-sm); box-shadow: inset 0 0 0 2px var(--c-border-strong); }
+.mg-tabs__item:hover { box-shadow: inset 0 0 0 2px var(--c-primary); }
+.mg-tabs__item.is-active { box-shadow: none; }
+.mg-w-links { gap: 4px; }
+.mg-w-links a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: .3em .9em;
+  border-radius: var(--radius-sm); font-size: .82rem; font-weight: 700; text-decoration: none;
+  color: var(--c-text); background: var(--c-surface-muted); border: 0;
+}
+.mg-w-links a:hover { color: var(--c-on-ink); background: var(--c-ink); }
+.mg-w-links a.btn { color: #fff; background: var(--c-primary); }
+.mg-w-links a.btn:hover { background: var(--c-primary-dark); }
