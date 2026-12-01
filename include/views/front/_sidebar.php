@@ -6,6 +6,7 @@ $pluginWidgets = Plugins::widgets();
   <?php foreach (Layout::sidebar() as $block): ?>
     <?php if (!$block['visible']) continue; ?>
     <?php if ($block['core'] !== null): ?>
+      <?php if (!blog_enabled()) continue; // 本体の項目は記事のものだけ ?>
       <?= render('front/widgets/' . $block['core']) ?>
     <?php elseif (isset($pluginWidgets[$block['key']])): $w = $pluginWidgets[$block['key']]; ?>
       <section class="widget widget--plugin widget--<?= e($w['plugin']) ?>">

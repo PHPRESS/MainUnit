@@ -18,6 +18,10 @@ $nav = [
     ['/admin/plugins', 'プラグイン', 'admin', false],
     ['/admin/account', 'アカウント', 'viewer', false],
 ];
+if (!blog_enabled()) {
+    $blogOnly = ['/admin/posts', '/admin/posts/new', '/admin/categories', '/admin/tags', '/admin/comments'];
+    $nav = array_values(array_filter($nav, static fn(array $n) => !in_array($n[0], $blogOnly, true)));
+}
 $pluginMenu = Plugins::adminMenu();
 $isActive = static function (string $href, bool $exact) use ($path): bool {
     if ($exact) {

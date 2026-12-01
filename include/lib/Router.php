@@ -62,6 +62,18 @@ final class Router
             }
             return;
         }
+        // どのルートにも当たらない GET は、プラグインの「直下の URL」（固定ページなど）に任せる
+        if (!$methodMismatch && $method === 'GET' && $this->fallback !== null && ($this->fallback)($path) === true) {
+            return;
+        }
         abort($methodMismatch ? 405 : 404);
+    }
+
+    private ?Closure $fallback = null;
+
+    /** どのルートにも当たらなかった GET を受け取る関数（fn(string $path): bool。受け取ったら true） */
+    public function fallback(Closure $handler): void
+    {
+        $this->fallback = $handler;
     }
 }

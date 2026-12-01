@@ -51,6 +51,39 @@
   </form>
 </section>
 
+<section class="panel panel--narrow" id="front">
+  <h2 class="panel__title">トップページとブログ</h2>
+  <form method="post" action="<?= e(url('/admin/settings/front')) ?>">
+    <?= csrf_field() ?>
+    <div class="form-row">
+      <label class="form-label" for="front_page">トップページに表示するもの</label>
+      <select class="form-control" id="front_page" name="front_page">
+        <option value=""<?= $frontPage === '' ? ' selected' : '' ?>><?= $blogEnabled ? '記事の一覧（ブログ）' : 'サイト名と説明だけ' ?></option>
+        <?php foreach ($frontOptions as $value => $label): ?>
+          <option value="<?= e($value) ?>"<?= $frontPage === $value ? ' selected' : '' ?>><?= e($label) ?></option>
+        <?php endforeach; ?>
+        <?php if ($frontPage !== '' && !isset($frontOptions[$frontPage])): ?>
+          <option value="<?= e($frontPage) ?>" selected>（見つかりません：プラグインが無効か、ページが非公開・削除済み）</option>
+        <?php endif; ?>
+      </select>
+      <p class="form-help">
+        固定ページ（pages プラグイン）などを選べます。選んだものが見つからないときは、記事の一覧を表示します。
+      </p>
+    </div>
+    <div class="form-row">
+      <label class="check">
+        <input type="checkbox" name="blog_enabled" value="1"<?= $blogEnabled ? ' checked' : '' ?>>
+        ブログ機能を使う
+      </label>
+      <p class="form-help">
+        オフにすると、記事・カテゴリー・タグ・コメント・検索のページと管理メニュー、サイドバーの記事の項目を出さなくなります
+        （記事のデータは消えません。オンに戻せば元どおり表示されます）。企業サイトなど、固定ページだけのサイトに使います。
+      </p>
+    </div>
+    <button class="btn btn--primary" type="submit">保存</button>
+  </form>
+</section>
+
 <section class="panel panel--narrow" id="theme">
   <h2 class="panel__title">テーマ</h2>
   <p class="muted small">

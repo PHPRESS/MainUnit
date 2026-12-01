@@ -12,7 +12,8 @@ declare(strict_types=1);
 final class PluginApi
 {
     /** 本体が使っているため、プラグインが登録できないパス */
-    private const RESERVED = ['/admin', '/media', '/login', '/logout', '/setup', '/assets', '/plugin-assets',
+    /** 本体が使うパス（プラグインのページには使えない） */
+    public const RESERVED = ['/admin', '/media', '/login', '/logout', '/setup', '/assets', '/plugin-assets', '/theme-assets',
         '/post', '/category', '/tag', '/search'];
 
     public function __construct(
@@ -152,6 +153,34 @@ final class PluginApi
     public function onUserDeleted(Closure $fn): void
     {
         Plugins::addUserDeletedHook($this->id, $fn);
+    }
+
+    /**
+     * トップページ（/）の候補を追加する。管理画面の「サイト設定 → トップページ」で選ばれると、
+     * / を開いたときに $render が呼ばれる（view() などで画面を出す）。$key はプラグインの中で一意な名前。
+     */
+    public function frontPage(string $key, string $label, Closure $render): void
+    {
+        if (!preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $key)) {
+            throw new InvalidArgumentException("トップページのキーが正しくありません: $key");
+        }
+        Plugins::addFrontPage($this->id, $key, $label, $render);
+    }
+
+    /** トップページの候補のキー（サイト設定に保存される値）。frontPage() の $key から作る */
+    public function frontPageKey(string $key): string
+    {
+        return 'plugin:' . $this->id . ':' . $key;
+    }
+
+    /**
+     * 本体やプラグインのどのページにも当たらなかった GET を受け取る関数を登録する。
+     * $handler は fn(string $path): bool。受け取るなら画面を出して終了し（view() など）、受け取らないなら false を返す。
+     * 固定ページを /about のような直下の URL で出すときなどに使う（本体・プラグインのページが常に優先される）。
+     */
+    public function fallback(Closure $handler): void
+    {
+        Plugins::addFallback($this->id, $handler);
     }
 
     /** このリクエストのページに CSS / JS を読み込む（assets/ 内のファイル） */

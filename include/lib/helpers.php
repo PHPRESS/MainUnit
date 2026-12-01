@@ -318,6 +318,12 @@ function old(string $key, string $default = ''): string
  * 認証
  * ------------------------------------------------------------------ */
 
+/** ブログ機能（記事・カテゴリー・タグ・コメント・検索）を使うか。サイト設定で切り替える */
+function blog_enabled(): bool
+{
+    return App::setting('blog_enabled') !== '0';
+}
+
 function current_user(): ?array
 {
     return Auth::user();
@@ -542,7 +548,7 @@ function send_security_headers(): void
     header('X-Frame-Options: SAMEORIGIN');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; media-src 'self'; "
-        . "frame-src https://www.youtube-nocookie.com https://www.youtube.com; script-src 'self'; "
+        . "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com; script-src 'self'; "
         . "style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
     if (App::isPrivate()) {
         header('X-Robots-Tag: noindex, nofollow');

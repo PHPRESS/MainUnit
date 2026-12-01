@@ -47,11 +47,14 @@ $r = new Router();
 
 // 閲覧
 $r->get('/', [FrontController::class, 'home']);
-$r->get('/post/{id}', [FrontController::class, 'post']);
-$r->post('/post/{id}/comment', [FrontController::class, 'comment']);
-$r->get('/category/{slug}', [FrontController::class, 'category']);
-$r->get('/tag/{name}', [FrontController::class, 'tag']);
-$r->get('/search', [FrontController::class, 'search']);
+// ブログ機能（サイト設定でオフにすると、記事・カテゴリー・タグ・検索のページは 404）
+if (blog_enabled()) {
+    $r->get('/post/{id}', [FrontController::class, 'post']);
+    $r->post('/post/{id}/comment', [FrontController::class, 'comment']);
+    $r->get('/category/{slug}', [FrontController::class, 'category']);
+    $r->get('/tag/{name}', [FrontController::class, 'tag']);
+    $r->get('/search', [FrontController::class, 'search']);
+}
 $r->get('/media/{id}', [FrontController::class, 'media']);
 $r->get('/media/{id}/{size}', [FrontController::class, 'media']);
 
@@ -72,34 +75,41 @@ $r->post('/admin/settings', [AdminController::class, 'saveSettings']);
 $r->post('/admin/settings/sidebar', [AdminController::class, 'saveSidebar']);
 $r->post('/admin/settings/nav', [AdminController::class, 'saveNav']);
 $r->post('/admin/settings/theme', [AdminController::class, 'saveTheme']);
+$r->post('/admin/settings/front', [AdminController::class, 'saveFront']);
 $r->get('/admin/account', [AdminController::class, 'account']);
 $r->post('/admin/account', [AdminController::class, 'saveAccount']);
 
-$r->get('/admin/posts', [AdminPostController::class, 'index']);
-$r->get('/admin/posts/new', [AdminPostController::class, 'create']);
-$r->post('/admin/posts/new', [AdminPostController::class, 'store']);
+if (blog_enabled()) {
+    $r->get('/admin/posts', [AdminPostController::class, 'index']);
+    $r->get('/admin/posts/new', [AdminPostController::class, 'create']);
+    $r->post('/admin/posts/new', [AdminPostController::class, 'store']);
+    $r->get('/admin/posts/{id}/edit', [AdminPostController::class, 'edit']);
+    $r->post('/admin/posts/{id}/edit', [AdminPostController::class, 'update']);
+    $r->post('/admin/posts/{id}/delete', [AdminPostController::class, 'destroy']);
+}
+
+// 本文のプレビュー（固定ページなどプラグインのエディターも使うので、ブログ機能がオフでも使える）
 $r->post('/admin/posts/preview', [AdminPostController::class, 'preview']);
-$r->get('/admin/posts/{id}/edit', [AdminPostController::class, 'edit']);
-$r->post('/admin/posts/{id}/edit', [AdminPostController::class, 'update']);
-$r->post('/admin/posts/{id}/delete', [AdminPostController::class, 'destroy']);
 
 $r->get('/admin/media', [AdminMediaController::class, 'index']);
 $r->get('/admin/media/list', [AdminMediaController::class, 'listJson']);
 $r->post('/admin/media/upload', [AdminMediaController::class, 'upload']);
 $r->post('/admin/media/{id}/delete', [AdminMediaController::class, 'destroy']);
 
-$r->get('/admin/categories', [AdminTermController::class, 'categories']);
-$r->post('/admin/categories', [AdminTermController::class, 'storeCategory']);
-$r->post('/admin/categories/{id}', [AdminTermController::class, 'updateCategory']);
-$r->post('/admin/categories/{id}/delete', [AdminTermController::class, 'destroyCategory']);
-$r->get('/admin/tags', [AdminTermController::class, 'tags']);
-$r->post('/admin/tags/prune', [AdminTermController::class, 'pruneTags']);
-$r->post('/admin/tags/{id}', [AdminTermController::class, 'updateTag']);
-$r->post('/admin/tags/{id}/delete', [AdminTermController::class, 'destroyTag']);
+if (blog_enabled()) {
+    $r->get('/admin/categories', [AdminTermController::class, 'categories']);
+    $r->post('/admin/categories', [AdminTermController::class, 'storeCategory']);
+    $r->post('/admin/categories/{id}', [AdminTermController::class, 'updateCategory']);
+    $r->post('/admin/categories/{id}/delete', [AdminTermController::class, 'destroyCategory']);
+    $r->get('/admin/tags', [AdminTermController::class, 'tags']);
+    $r->post('/admin/tags/prune', [AdminTermController::class, 'pruneTags']);
+    $r->post('/admin/tags/{id}', [AdminTermController::class, 'updateTag']);
+    $r->post('/admin/tags/{id}/delete', [AdminTermController::class, 'destroyTag']);
 
-$r->get('/admin/comments', [AdminCommentController::class, 'index']);
-$r->post('/admin/comments/{id}/approve', [AdminCommentController::class, 'approve']);
-$r->post('/admin/comments/{id}/delete', [AdminCommentController::class, 'destroy']);
+    $r->get('/admin/comments', [AdminCommentController::class, 'index']);
+    $r->post('/admin/comments/{id}/approve', [AdminCommentController::class, 'approve']);
+    $r->post('/admin/comments/{id}/delete', [AdminCommentController::class, 'destroy']);
+}
 
 $r->get('/admin/users', [AdminUserController::class, 'index']);
 $r->post('/admin/users', [AdminUserController::class, 'store']);

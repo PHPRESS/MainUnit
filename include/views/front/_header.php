@@ -27,12 +27,14 @@ $showNav = !App::isPrivate() || $user !== null;
         <?php endforeach; ?>
       </ul>
       <div class="site-nav__tools">
+        <?php if (blog_enabled()): ?>
         <form class="search-mini" action="<?= e(url('/search')) ?>" method="get" role="search">
           <input class="search-mini__input" type="search" name="q" placeholder="記事を検索" value="<?= e($search) ?>" aria-label="キーワード">
           <button class="search-mini__btn" type="submit" aria-label="検索">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.38A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
           </button>
         </form>
+        <?php endif; ?>
         <?php if ($user): ?>
           <?php if (Auth::atLeast('author')): ?>
             <a class="site-nav__link site-nav__link--admin" href="<?= e(url('/admin')) ?>">管理画面</a>

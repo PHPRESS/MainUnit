@@ -50,6 +50,8 @@ return [
 | `adminPage($slug, $label, $fn, $role)` | 管理画面にページを追加（`/admin/plugin/{ID}/{slug}`）。メニューにも出る。GET と POST の両方で呼ばれる |
 | `widget($title, $fn, $order, $access)` | サイドバーにウィジェットを追加。`$fn` は HTML を返す（空文字なら非表示） |
 | `navLink($label, $path, $access)` | ヘッダーのメニューにリンクを追加 |
+| `frontPage($key, $label, $fn)` | トップページ（`/`）の候補を追加。「サイト設定 → トップページとブログ」で選ばれると、`/` で `$fn` が呼ばれる（`view()` などで表示）。保存される値は `frontPageKey($key)` |
+| `fallback($fn)` | 本体やプラグインのどのページにも当たらなかった GET を受け取る。`$fn(string $path): bool` で、受け取るなら表示して終了、受け取らないなら `false`（`/about` のような直下の URL に使う。`Plugins::pathTaken($path)` で本体などと重ならないか確かめられる） |
 | `view($tpl, $vars, $title)` / `adminView(...)` | `views/{$tpl}.php` をサイト／管理画面のレイアウトで表示して終了 |
 | `render($tpl, $vars)` | テンプレートを文字列で返す（ウィジェット用） |
 | `addStyle($file)` / `addScript($file)` | そのページに `assets/` の CSS・JS を読み込む |

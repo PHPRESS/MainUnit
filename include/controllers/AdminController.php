@@ -78,7 +78,26 @@ final class AdminController
             'themes'     => Theme::all(),
             'theme'      => Theme::active(),
             'savedTheme' => App::setting('theme'),
+            'frontPage'    => App::setting('front_page'),
+            'frontOptions' => Plugins::frontPageOptions(),
+            'blogEnabled'  => blog_enabled(),
         ], 'admin/layout');
+    }
+
+    /** トップページに表示するものと、ブログ機能を使うか */
+    public function saveFront(): void
+    {
+        require_role('admin');
+        $front = input('front_page');
+        if ($front !== '' && !isset(Plugins::frontPageOptions()[$front]) && $front !== App::setting('front_page')) {
+            flash('error', '選んだトップページが見つかりません。');
+        } else {
+            App::saveSetting('front_page', $front);
+            App::saveSetting('blog_enabled', input('blog_enabled') === '1' ? '1' : '0');
+            flash('success', 'トップページとブログの設定を保存しました。');
+        }
+        header('Location: ' . url('/admin/settings') . '#front', true, 303);
+        exit;
     }
 
     /** 閲覧側のテーマ */

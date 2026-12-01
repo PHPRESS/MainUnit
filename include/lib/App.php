@@ -129,6 +129,7 @@ final class App
             'site_description'   => (string) self::config('site_description', ''),
             'comment_moderation' => self::isPrivate() ? '0' : '1',
             'posts_per_page'     => (string) self::config('posts_per_page', 10),
+            'blog_enabled'       => '1',
             default              => '',
         };
     }

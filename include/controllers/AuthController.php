@@ -68,7 +68,8 @@ final class AuthController
     {
         Auth::logout();
         flash('success', 'ログアウトしました。');
-        redirect('/login');
+        // 一般公開サイトはトップページへ。会員限定サイトはトップページを見られないので、ログイン画面へ
+        redirect(App::isPrivate() ? '/login' : '/');
     }
 
     /** 初回のみ：最初の管理者アカウントを作成 */

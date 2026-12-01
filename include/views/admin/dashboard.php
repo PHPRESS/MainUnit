@@ -6,17 +6,20 @@
  * @var array $checks
  * @var array|null $backup
  */
+$blog = blog_enabled();
 ?>
 <div class="adm-head">
   <h1 class="adm-head__title">ダッシュボード</h1>
-  <a class="btn btn--primary" href="<?= e(url('/admin/posts/new')) ?>">＋ 新規投稿</a>
+  <?php if ($blog): ?><a class="btn btn--primary" href="<?= e(url('/admin/posts/new')) ?>">＋ 新規投稿</a><?php endif; ?>
 </div>
 
 <div class="stat-grid">
+  <?php if ($blog): ?>
   <a class="stat" href="<?= e(url('/admin/posts')) ?>"><span class="stat__num"><?= $stats['posts'] ?></span><span class="stat__label">記事</span></a>
   <a class="stat" href="<?= e(url('/admin/posts', ['mine' => 1])) ?>"><span class="stat__num"><?= $stats['myPosts'] ?></span><span class="stat__label">自分の記事</span></a>
+  <?php endif; ?>
   <a class="stat" href="<?= e(url('/admin/media')) ?>"><span class="stat__num"><?= $stats['media'] ?></span><span class="stat__label">メディア</span></a>
-  <?php if (Auth::atLeast('editor')): ?>
+  <?php if ($blog && Auth::atLeast('editor')): ?>
     <a class="stat<?= $stats['pending'] > 0 ? ' stat--alert' : '' ?>" href="<?= e(url('/admin/comments', ['status' => 'pending'])) ?>">
       <span class="stat__num"><?= $stats['pending'] ?></span><span class="stat__label">承認待ちコメント</span>
     </a>
@@ -24,6 +27,7 @@
 </div>
 
 <div class="panel-grid">
+  <?php if ($blog): ?>
   <section class="panel">
     <h2 class="panel__title">最近更新された記事</h2>
     <?php if ($recent): ?>
@@ -43,8 +47,9 @@
       <p class="muted">まだ記事がありません。</p>
     <?php endif; ?>
   </section>
+  <?php endif; ?>
 
-  <?php if (Auth::atLeast('editor')): ?>
+  <?php if ($blog && Auth::atLeast('editor')): ?>
   <section class="panel">
     <h2 class="panel__title">承認待ちのコメント</h2>
     <?php if ($pendingComments): ?>

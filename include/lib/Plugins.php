@@ -31,6 +31,10 @@ final class Plugins
     private static array $adminPages = [];
     private static array $widgets = [];
     private static array $navLinks = [];
+    /** トップページの候補（キー 'plugin:{ID}:{key}' => [plugin, key, label, render]） */
+    private static array $frontPages = [];
+    /** どのルートにも当たらなかった GET を受け取る関数 */
+    private static array $fallbacks = [];
     private static array $styles = [];
     private static array $scripts = [];
     /** @var array<string, array> 認証方式（キー => 定義） */
@@ -214,6 +218,71 @@ final class Plugins
         self::$navLinks[] = compact('key', 'plugin', 'label', 'path', 'access');
     }
 
+    public static function addFrontPage(string $plugin, string $key, string $label, Closure $render): void
+    {
+        $full = 'plugin:' . $plugin . ':' . $key;
+        self::$frontPages[$full] = ['key' => $full, 'plugin' => $plugin, 'label' => $label, 'render' => $render];
+    }
+
+    public static function addFallback(string $plugin, Closure $handler): void
+    {
+        self::$fallbacks[] = compact('plugin', 'handler');
+    }
+
+    /** トップページの候補すべて（サイト設定の画面用）。キー => 表示名 */
+    public static function frontPageOptions(): array
+    {
+        $out = [];
+        foreach (self::$frontPages as $key => $f) {
+            $out[$key] = self::pluginName($f['plugin']) . '：' . $f['label'];
+        }
+        return $out;
+    }
+
+    /** トップページとして表示する。候補が無ければ false */
+    public static function renderFrontPage(string $key): bool
+    {
+        if (!isset(self::$frontPages[$key])) {
+            return false;
+        }
+        (self::$frontPages[$key]['render'])();
+        return true;
+    }
+
+    /**
+     * どのルートにも当たらなかった GET を、プラグインに順に渡す。
+     * 受け取ったプラグインは画面を出して終了する（view() など）。どれも受け取らなければ false
+     */
+    public static function fallback(string $path): bool
+    {
+        foreach (self::$fallbacks as $f) {
+            if (($f['handler'])($path) === true) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 1 階層のパス（/about など）が、本体かプラグインのページで使われているか。
+     * プラグインが「直下の URL」を使うときに、名前がぶつからないか確かめる
+     */
+    public static function pathTaken(string $path): bool
+    {
+        foreach (PluginApi::RESERVED as $r) {
+            if ($path === $r || str_starts_with($path, $r . '/')) {
+                return true;
+            }
+        }
+        foreach (self::$routes as $r) {
+            $regex = '#^' . preg_replace('#\\\\\{\w+\\\\\}#', '[^/]+', preg_quote($r['path'], '#')) . '$#';
+            if (preg_match($regex, $path)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static function pluginName(string $id): string
     {
         return (string) (self::$manifests[$id]['name'] ?? $id);
@@ -277,6 +346,8 @@ final class Plugins
         self::$adminPages = array_filter(self::$adminPages, $keep);
         self::$widgets = array_values(array_filter(self::$widgets, $keep));
         self::$navLinks = array_values(array_filter(self::$navLinks, $keep));
+        self::$frontPages = array_filter(self::$frontPages, $keep);
+        self::$fallbacks = array_values(array_filter(self::$fallbacks, $keep));
         self::$authProviders = array_filter(self::$authProviders, $keep);
         self::$userDeletedHooks = array_values(array_filter(self::$userDeletedHooks, $keep));
     }
@@ -296,6 +367,9 @@ final class Plugins
             $path = '/admin/plugin/' . $p['plugin'] . ($p['slug'] !== '' ? '/' . $p['slug'] : '');
             $router->add('GET', $path, $handler);
             $router->add('POST', $path, $handler);
+        }
+        if (self::$fallbacks) {
+            $router->fallback(static fn(string $path): bool => self::fallback($path));
         }
     }
 

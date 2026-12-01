@@ -76,6 +76,8 @@ final class Html
         . '|caption|ul|video';
 
     private const YOUTUBE_EMBED = '#^https://www\.youtube(?:-nocookie)?\.com/embed/[A-Za-z0-9_-]{11}(?:\?[A-Za-z0-9_=&;%.\-]*)?$#';
+    /** Google マップの「地図を埋め込む」で出るコード（https://www.google.com/maps/embed?pb=...） */
+    private const GOOGLE_MAPS_EMBED = '#^https://www\.google\.com/maps/embed\?pb=[A-Za-z0-9!_.%:\-]+(?:&(?:amp;)?[A-Za-z0-9_]+=[A-Za-z0-9_.%\-]*)*$#';
 
     public static function render(string $source): string
     {
@@ -256,7 +258,8 @@ final class Html
             }
         }
 
-        if ($tag === 'iframe' && !preg_match(self::YOUTUBE_EMBED, $el->getAttribute('src'))) {
+        if ($tag === 'iframe' && !preg_match(self::YOUTUBE_EMBED, $el->getAttribute('src'))
+            && !preg_match(self::GOOGLE_MAPS_EMBED, $el->getAttribute('src'))) {
             return false;
         }
         if ($tag === 'a' && $el->getAttribute('target') === '_blank') {

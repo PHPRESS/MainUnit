@@ -8,6 +8,15 @@ final class FrontController
 {
     public function home(): void
     {
+        // サイト設定で選んだトップページ（固定ページなど、プラグインの候補）。見つからなければ記事の一覧
+        $front = App::setting('front_page');
+        if ($front !== '' && Plugins::renderFrontPage($front)) {
+            return;
+        }
+        if (!blog_enabled()) {
+            view('front/blank', ['title' => '', 'isHome' => true]);
+            return;
+        }
         $this->listing('', [], ['isHome' => true, 'path' => '/']);
     }
 
