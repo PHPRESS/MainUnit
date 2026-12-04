@@ -183,6 +183,9 @@
     let sizeSel; let alignSel; let linkChk; let closeBtn;
     let galleryFoot; let galleryCount; let galleryCols; let galleryInsert;
     let selected = [];          // ギャラリー用に選んだメディア（選んだ順）
+    const pageUploads = [];     // この画面を開いてからアップロードしたメディア（新しい順）
+    let showAll = false;        // ギャラリー作成時に、以前のアップロードも表示するか
+    let allBtn;
     let page = 1;
     let kind = '';
     let mode = 'insert';
@@ -203,6 +206,7 @@
       filterBar = h('div', { class: 'tabs modal__filters' });
       grid = h('div', { class: 'pick-grid' });
       moreBtn = h('button', { type: 'button', class: 'btn btn--sm', hidden: true, text: 'さらに読み込む', onclick: () => load(false) });
+      allBtn = h('button', { type: 'button', class: 'btn btn--sm', hidden: true, text: '以前のアップロードも表示', onclick: () => { showAll = true; load(true); } });
 
       sizeSel = h('select', {},
         h('option', { value: 'medium', text: '中（最大 1280px）' }),
@@ -239,7 +243,7 @@
         h('div', { class: 'modal__backdrop', onclick: close }),
         h('div', { class: 'modal__panel' },
           h('div', { class: 'modal__head' }, titleEl, closeBtn),
-          h('div', { class: 'modal__body' }, zone, statusEl, filterBar, grid, h('div', { class: 'modal__more' }, moreBtn)),
+          h('div', { class: 'modal__body' }, zone, statusEl, filterBar, grid, h('div', { class: 'modal__more' }, moreBtn, allBtn)),
           footer, galleryFoot));
       body.append(modal);
 
@@ -311,6 +315,19 @@
         grid.replaceChildren();
       }
       moreBtn.hidden = true;
+      allBtn.hidden = true;
+      // ギャラリー作成時は、この画面でアップロードした写真だけを出す（以前のアップロードはボタンで表示）
+      if (mode === 'gallery' && !showAll) {
+        if (reset) grid.replaceChildren();
+        pageUploads.filter((m) => m.kind === 'image').forEach((m) => grid.append(card(m)));
+        if (!grid.children.length) {
+          grid.append(h('p', { class: 'pick-empty', text: 'この画面でアップロードした写真がありません。上の枠からアップロードしてください。' }));
+        }
+        refreshSelection();
+        allBtn.hidden = false;
+        loading = false;
+        return;
+      }
       try {
         const u = new URL(urls.list, window.location.href);
         u.searchParams.set('page', String(page));
@@ -332,6 +349,7 @@
 
     function handleFiles(files) {
       uploadFiles(files, statusEl, (m) => {
+        pageUploads.unshift(m);
         if (mode !== 'insert' && m.kind !== 'image') return;
         if (kind && m.kind !== kind) return;
         grid.querySelector('.pick-empty')?.remove();
@@ -368,6 +386,7 @@
       footer.hidden = mode !== 'insert';
       galleryFoot.hidden = mode !== 'gallery';
       selected = [];
+      showAll = false;
       galleryCols.value = '';
       refreshSelection();
       statusEl.replaceChildren();

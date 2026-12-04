@@ -60,7 +60,8 @@ $action = $isNew ? url('/admin/posts/new') : url('/admin/posts/' . (int) $post['
     </div>
     <p class="form-help">
       空行で段落が分かれ、改行はそのまま改行になります。YouTube の URL を 1 行だけで書くと動画が埋め込まれます。
-      「ギャラリー」で複数の画像を選ぶと <code>[gallery ids="…"]</code> が入り、写真の一覧として表示されます。
+      「ギャラリー」で複数の画像を選ぶと <code>[gallery ids="…"]</code> が入り、写真の一覧として表示されます
+      （選べるのは、この画面でアップロードした写真です。以前の写真は「以前のアップロードも表示」から選べます）。
     </p>
   </div>
 
