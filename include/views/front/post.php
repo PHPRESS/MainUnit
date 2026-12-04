@@ -67,6 +67,7 @@ $user = current_user();
       </nav>
     <?php endif; ?>
 
+    <?php if (comments_enabled()): // サイト設定でコメントをオフにしたら、コメント欄ごと出さない ?>
     <section class="comments" id="comments">
       <h2 class="comments__title">コメント<?php if ($comments): ?> <span class="count"><?= count($comments) ?></span><?php endif; ?></h2>
 
@@ -114,6 +115,7 @@ $user = current_user();
         <p class="comments__closed">この記事へのコメントは受け付けていません。</p>
       <?php endif; ?>
     </section>
+    <?php endif; ?>
   </div>
   <?= render('front/_sidebar') ?>
 </div>

@@ -406,6 +406,12 @@ const COMMENT_APPROVAL_LEVELS = [
     'editor' => '編集者以下（管理者以外すべて）',
 ];
 
+/** サイト設定でコメント機能が有効か（未設定なら有効）。無効のときは記事のコメント欄を出さず、投稿も受け付けない */
+function comments_enabled(): bool
+{
+    return App::setting('comments_enabled') !== '0';
+}
+
 /** サイト設定の値。未設定なら以前の「ログインしていない人のコメントは承認する」（comment_moderation）から決める */
 function comment_approval_level(): string
 {

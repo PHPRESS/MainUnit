@@ -40,12 +40,12 @@ if ($post['eyecatch_media_id']) {
     <?php if ($featured): ?>
       <p class="tile__excerpt"><?= e(Html::excerpt((string) $post['content'])) ?></p>
     <?php endif; ?>
-    <?php if ($tags || (int) $post['comment_count'] > 0): ?>
+    <?php if ($tags || (comments_enabled() && (int) $post['comment_count'] > 0)): ?>
       <div class="tile__foot">
         <?php foreach ($tags as $t): ?>
           <a class="tile__tag" href="<?= e(tag_url($t['name'])) ?>">#<?= e($t['name']) ?></a>
         <?php endforeach; ?>
-        <?php if ((int) $post['comment_count'] > 0): ?>
+        <?php if (comments_enabled() && (int) $post['comment_count'] > 0): ?>
           <span class="tile__comments">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/></svg>
             <span class="visually-hidden">コメント</span><?= (int) $post['comment_count'] ?>

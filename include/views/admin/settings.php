@@ -36,6 +36,13 @@
       <input class="form-control form-control--short" type="number" id="posts_per_page" name="posts_per_page" min="1" max="50" value="<?= e($settings['posts_per_page']) ?>">
     </div>
     <div class="form-row">
+      <label class="check"><input type="checkbox" name="comments_enabled" value="1"<?= $settings['comments_enabled'] ? ' checked' : '' ?>> コメントを使う</label>
+      <p class="form-help">
+        オフにすると、記事のコメント欄（これまでのコメントと入力欄）と、一覧のコメント数を表示しません。新しいコメントも受け付けません。
+        これまでのコメントは消えないので、オンに戻せばまた表示されます。
+      </p>
+    </div>
+    <div class="form-row">
       <label class="form-label" for="comment_approval">コメントの承認が必要な人</label>
       <select class="form-control" id="comment_approval" name="comment_approval">
         <?php foreach (COMMENT_APPROVAL_LEVELS as $value => $label): ?>

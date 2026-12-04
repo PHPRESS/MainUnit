@@ -125,6 +125,9 @@ $action = $isNew ? url('/admin/posts/new') : url('/admin/posts/' . (int) $post['
       <h2 class="panel__title">オプション</h2>
       <label class="check"><input type="checkbox" name="is_sticky" value="1"<?= (int) $post['is_sticky'] ? ' checked' : '' ?>> トップページの先頭に固定表示</label>
       <label class="check"><input type="checkbox" name="allow_comments" value="1"<?= (int) $post['allow_comments'] ? ' checked' : '' ?>> コメントを受け付ける</label>
+      <?php if (!comments_enabled()): ?>
+        <p class="form-help">サイト設定でコメントがオフのため、今はコメント欄を表示しません。</p>
+      <?php endif; ?>
     </section>
   </aside>
 </form>

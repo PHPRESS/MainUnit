@@ -88,10 +88,10 @@ final class FrontController
     public function post(string $id): void
     {
         $post = db_one(Repo::POST_SELECT . ' WHERE p.id = ?', [(int) $id]) ?? abort(404);
-        $comments = db_all(
+        $comments = comments_enabled() ? db_all(
             "SELECT * FROM comments WHERE post_id = ? AND status = 'approved' ORDER BY created_at, id",
             [$post['id']]
-        );
+        ) : [];
         // 行値の比較にするとインデックス (published_at, id) がそのまま使える
         $prev = db_one(
             'SELECT id, title FROM posts WHERE (published_at, id) < (?, ?) ORDER BY published_at DESC, id DESC LIMIT 1',
@@ -115,6 +115,9 @@ final class FrontController
     public function comment(string $id): void
     {
         $post = db_one('SELECT id, allow_comments FROM posts WHERE id = ?', [(int) $id]) ?? abort(404);
+        if (!comments_enabled()) {
+            abort(403, 'このサイトではコメントを受け付けていません。');
+        }
         if (!(int) $post['allow_comments']) {
             abort(403, 'この記事はコメントを受け付けていません。');
         }

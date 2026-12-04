@@ -71,6 +71,7 @@ final class AdminController
                 'site_description'   => App::setting('site_description'),
                 'posts_per_page'     => App::setting('posts_per_page'),
                 'comment_approval'   => comment_approval_level(),
+                'comments_enabled'   => comments_enabled(),
             ],
             'sidebar'   => Layout::sidebar(),
             'navLinks'  => Layout::navDefs(),
@@ -164,6 +165,7 @@ final class AdminController
         App::saveSetting('site_name', $name);
         App::saveSetting('site_description', $desc);
         App::saveSetting('posts_per_page', (string) $per);
+        App::saveSetting('comments_enabled', input('comments_enabled') === '1' ? '1' : '0');
         $approval = input('comment_approval');
         App::saveSetting('comment_approval', isset(COMMENT_APPROVAL_LEVELS[$approval]) ? $approval : comment_approval_level());
         flash('success', '設定を保存しました。');
