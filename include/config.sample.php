@@ -35,6 +35,8 @@ return [
     // アップロード
     'upload_dir'       => DATA . '/uploads',
     'upload_max_bytes' => 10 * 1024 * 1024,   // 10MB
+    // 画像がこれより大きければ縮小して保存（[長辺, 短辺]。縦長の画像は縦横を入れ替えて当てはめる。[0, 0] で縮小しない）
+    'image_max_size'   => [1920, 1080],
 
     // セッション
     'session_name'     => 'BLOGSESSID',

@@ -33,6 +33,36 @@ final class MediaService
         return (int) App::config('upload_max_bytes', 10 * 1024 * 1024);
     }
 
+    /**
+     * 画像の元ファイルの最大サイズ [長辺, 短辺]（config の image_max_size。既定は 1920×1080）。
+     * 縦長の画像には縦横を入れ替えて当てはめる（縦 1920 × 横 1080 まで）。0 を指定すると縮小しない。
+     */
+    public static function maxImageSize(): array
+    {
+        $v = App::config('image_max_size', [1920, 1080]);
+        if (!is_array($v) || count($v) < 2) {
+            return [0, 0];
+        }
+        $a = max(0, (int) array_values($v)[0]);
+        $b = max(0, (int) array_values($v)[1]);
+        return [max($a, $b), min($a, $b)];
+    }
+
+    /** 最大サイズに収まるように縮めたときの幅と高さ。縮める必要がなければ null */
+    private static function fitSize(int $w, int $h): ?array
+    {
+        [$long, $short] = self::maxImageSize();
+        if ($long <= 0 || $short <= 0 || $w <= 0 || $h <= 0) {
+            return null;
+        }
+        [$maxW, $maxH] = $w >= $h ? [$long, $short] : [$short, $long];
+        if ($w <= $maxW && $h <= $maxH) {
+            return null;
+        }
+        $r = min($maxW / $w, $maxH / $h);
+        return [max(1, (int) round($w * $r)), max(1, (int) round($h * $r))];
+    }
+
     public static function dir(): string
     {
         return rtrim((string) App::config('upload_dir', DATA . '/uploads'), '/\\');
@@ -144,10 +174,17 @@ final class MediaService
             ?? throw new RuntimeException('保存に失敗しました。');
     }
 
-    /** 向きの補正・位置情報などの削除・サムネイル生成 */
+    /**
+     * 向きの補正・大きすぎる画像の縮小・位置情報などの削除・サムネイル生成。
+     * GIF はアニメーションが崩れるので縮小しない。
+     */
     private static function processImage(string $abs, string $sub, string $name, string $ext): array
     {
         if (!extension_loaded('imagick')) {
+            // Imagick がなければ GD で縮小だけ行う（サムネイルは作らず元画像を表示）
+            if ($ext !== 'gif' && extension_loaded('gd')) {
+                self::shrinkWithGd($abs, $ext);
+            }
             $d = @getimagesize($abs);
             return [$d[0] ?? null, $d[1] ?? null, null, null];
         }
@@ -155,6 +192,13 @@ final class MediaService
         $img = new Imagick($abs . ($isGif ? '[0]' : ''));
         if (!$isGif) {
             self::autoOrient($img);
+            $fit = self::fitSize($img->getImageWidth(), $img->getImageHeight());
+            if ($fit !== null) {
+                $img->resizeImage($fit[0], $fit[1], Imagick::FILTER_LANCZOS, 1);
+                if ($ext === 'jpg' || $ext === 'webp') {
+                    $img->setImageCompressionQuality(85);
+                }
+            }
             // EXIF（撮影位置など）を削除。色味が変わらないよう ICC プロファイルは残す
             $profiles = $img->getImageProfiles('icc', true);
             $img->stripImage();
@@ -187,6 +231,69 @@ final class MediaService
         $img->writeImage(self::absPath($rel));
         $img->clear();
         return $rel;
+    }
+
+    /**
+     * GD で最大サイズまで縮小して上書きする（JPEG は EXIF の向きを反映）。
+     * 収まっている画像は変更しない。作り直すので EXIF（位置情報など）も消える。
+     */
+    private static function shrinkWithGd(string $abs, string $ext): void
+    {
+        $d = @getimagesize($abs);
+        if (!$d) {
+            return;
+        }
+        $orient = 1;
+        if ($ext === 'jpg' && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($abs);
+            $orient = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+        }
+        $swap = in_array($orient, [5, 6, 7, 8], true);
+        $fit = self::fitSize($swap ? $d[1] : $d[0], $swap ? $d[0] : $d[1]);
+        if ($fit === null) {
+            return;
+        }
+        // 展開に必要なメモリ（1 画素 4 バイト＋作業領域）が足りなければ縮小しない
+        $limit = ini_bytes((string) ini_get('memory_limit'));
+        if ($limit > 0 && $d[0] * $d[1] * 4 * 1.8 + $fit[0] * $fit[1] * 4 > $limit - memory_get_usage()) {
+            error_log("Image too large to resize with GD: {$d[0]}x{$d[1]}");
+            return;
+        }
+        $src = match ($ext) {
+            'jpg'   => @imagecreatefromjpeg($abs),
+            'png'   => @imagecreatefrompng($abs),
+            'webp'  => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($abs) : false,
+            default => false,
+        };
+        if (!$src) {
+            return;
+        }
+        // imagerotate の角度は反時計回り
+        switch ($orient) {
+            case 2: imageflip($src, IMG_FLIP_HORIZONTAL); break;
+            case 3: $src = imagerotate($src, 180, 0); break;
+            case 4: imageflip($src, IMG_FLIP_VERTICAL); break;
+            case 5: $src = imagerotate($src, -90, 0); imageflip($src, IMG_FLIP_HORIZONTAL); break;
+            case 6: $src = imagerotate($src, -90, 0); break;
+            case 7: $src = imagerotate($src, 90, 0); imageflip($src, IMG_FLIP_HORIZONTAL); break;
+            case 8: $src = imagerotate($src, 90, 0); break;
+        }
+        $dst = imagecreatetruecolor($fit[0], $fit[1]);
+        if ($ext !== 'jpg') {
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+        }
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $fit[0], $fit[1], imagesx($src), imagesy($src));
+        $tmp = $abs . '.tmp';
+        $ok = match ($ext) {
+            'jpg'  => imagejpeg($dst, $tmp, 85),
+            'png'  => imagepng($dst, $tmp, 6),
+            'webp' => imagewebp($dst, $tmp, 85),
+        };
+        if ($ok && rename($tmp, $abs)) {
+            return;
+        }
+        @unlink($tmp);
     }
 
     private static function autoOrient(Imagick $img): void
