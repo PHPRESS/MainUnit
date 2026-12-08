@@ -72,7 +72,7 @@ final class AdminPostController
                 'INSERT INTO posts (title, content, category_id, author_id, eyecatch_media_id, is_sticky, allow_comments, published_at, created_at, updated_at)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$data['title'], $data['content'], $data['category_id'], $user['id'], $data['eyecatch_media_id'],
-                 $data['is_sticky'], $data['allow_comments'], $now, $now, $now]
+                 $data['is_sticky'], $data['allow_comments'], $data['published_at'] ?? $now, $now, $now]
             );
             $postId = (int) $pdo->lastInsertId();
             Repo::syncTags($postId, $tags);
@@ -93,14 +93,20 @@ final class AdminPostController
         if ($errors) {
             $this->form(['id' => $post['id'], 'author_id' => $post['author_id']] + $data, implode(', ', $tags), $errors);
         }
+        // 公開日時：空欄か、分まで同じなら元の値（秒も含めて）をそのまま使う
+        $published = $data['published_at'];
+        if ($published === null || substr($published, 0, 16) === substr((string) $post['published_at'], 0, 16)) {
+            $published = $post['published_at'];
+        }
         $pdo = db();
         $pdo->beginTransaction();
         try {
             db_exec(
-                'UPDATE posts SET title = ?, content = ?, category_id = ?, eyecatch_media_id = ?, is_sticky = ?, allow_comments = ?, updated_at = ?
+                'UPDATE posts SET title = ?, content = ?, category_id = ?, eyecatch_media_id = ?, is_sticky = ?, allow_comments = ?,
+                                  published_at = ?, updated_at = ?
                   WHERE id = ?',
                 [$data['title'], $data['content'], $data['category_id'], $data['eyecatch_media_id'],
-                 $data['is_sticky'], $data['allow_comments'], now(), $post['id']]
+                 $data['is_sticky'], $data['allow_comments'], $published, now(), $post['id']]
             );
             Repo::syncTags((int) $post['id'], $tags);
             $pdo->commit();
@@ -151,9 +157,21 @@ final class AdminPostController
             'eyecatch_media_id' => (int) input('eyecatch_media_id') ?: null,
             'is_sticky'         => checked('is_sticky') ? 1 : 0,
             'allow_comments'    => checked('allow_comments') ? 1 : 0,
+            'published_at'      => null,   // null なら新規は現在日時、編集は元のまま
         ];
         $tags = Repo::parseTags(input('tags'));
         $errors = [];
+        $date = input('published_at');
+        if ($date !== '') {
+            // <input type="datetime-local"> の値（2026-12-08T09:30 または秒付き）
+            $dt = DateTime::createFromFormat('!Y-m-d\TH:i', $date) ?: DateTime::createFromFormat('!Y-m-d\TH:i:s', $date);
+            $year = $dt ? (int) $dt->format('Y') : 0;
+            if (!$dt || $year < 1970 || $year > 2100) {
+                $errors[] = '公開日時が正しくありません。';
+            } else {
+                $data['published_at'] = $dt->format('Y-m-d H:i:00');
+            }
+        }
         if ($data['title'] === '') {
             $errors[] = 'タイトルを入力してください。';
         } elseif (mb_strlen($data['title']) > 200) {

@@ -68,11 +68,14 @@ $action = $isNew ? url('/admin/posts/new') : url('/admin/posts/' . (int) $post['
   <aside class="post-form__side">
     <section class="panel">
       <h2 class="panel__title">公開</h2>
-      <?php if (!$isNew): ?>
-        <p class="muted small">
-          公開日時: <?= e(fmt_date($post['published_at'] ?? null, 'Y.m.d H:i')) ?><br>
-          最終更新: <?= e(fmt_date($post['updated_at'] ?? null, 'Y.m.d H:i')) ?>
-        </p>
+      <div class="form-row">
+        <label class="form-label" for="published_at">公開日時</label>
+        <input class="form-control" type="datetime-local" id="published_at" name="published_at"
+               value="<?= e(fmt_date($post['published_at'] ?? null, 'Y-m-d\TH:i')) ?>">
+        <p class="form-help"><?= $isNew ? '空欄なら公開した日時になります。' : '記事の並び順もこの日時で決まります。' ?></p>
+      </div>
+      <?php if (!$isNew && !empty($post['updated_at'])): ?>
+        <p class="muted small">最終更新: <?= e(fmt_date($post['updated_at'], 'Y.m.d H:i')) ?></p>
       <?php endif; ?>
       <div class="panel__actions">
         <button class="btn btn--primary btn--block" type="submit"><?= $isNew ? '公開する' : '更新する' ?></button>
