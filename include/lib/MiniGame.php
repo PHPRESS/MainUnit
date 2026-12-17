@@ -5,11 +5,13 @@ declare(strict_types=1);
  * ミニゲームのプラグイン用の共通処理（ゲームのページ・結果・ランキング・サイドバー）
  *
  * ゲームが終わると、JavaScript が結果を {path}/end に POST する。
+ * 結果のフォームには playField() のトークンを入れる。トークンはゲームの画面を開くたびに出し、1 回使うと無効になるので、
+ * 画面を開かずに結果だけを送ったり、同じ画面から何度も送ったりはできない。
  * 結果はいったんセッションに置き、今月のランキングに入るなら {path}/save で記録できる。
  * ログインしていない人は名前を入れて記録する（会員限定サイトでは全員ログインしている）。
  *
  * プラグイン側で用意するもの:
- *   views/game.php      ゲームの画面（結果は score / stage / gametime を {path}/end へ POST）
+ *   views/game.php      ゲームの画面（結果は score / stage / gametime と <?= $g->playField() ?> を {path}/end へ POST）
  *   assets/game.js      ゲーム本体
  *   assets/game.css     ゲームの見た目（任意）
  *
@@ -24,6 +26,8 @@ final class MiniGame
     /** ゲストの名前の最大文字数 */
     public const NAME_MAX = 20;
     private const SCHEMA = '2';
+    /** 同時に有効にしておくプレイのトークンの数（複数のタブで遊ぶ場合のため） */
+    private const PLAY_TOKENS = 10;
 
     private string $t;
     private string $key;
@@ -108,14 +112,49 @@ final class MiniGame
 
     private function game(): never
     {
+        $this->issuePlayToken();
         $this->styles();
         $this->api->addScript('game.js');
         $this->api->view('game', ['g' => $this], $this->cfg['title']);
     }
 
+    /** ゲームの画面を開いたときに、結果を 1 回だけ送れるトークンを出す */
+    private function issuePlayToken(): void
+    {
+        $tokens = $_SESSION[$this->key . '_play'] ?? [];
+        $tokens = is_array($tokens) ? $tokens : [];
+        $this->playToken = bin2hex(random_bytes(16));
+        $tokens[$this->playToken] = time();
+        $_SESSION[$this->key . '_play'] = array_slice($tokens, -self::PLAY_TOKENS, null, true);
+    }
+
+    /** 送られてきたトークンが有効なら無効にして true（同じトークンでは 2 回目以降は false） */
+    private function usePlayToken(string $token): bool
+    {
+        $tokens = $_SESSION[$this->key . '_play'] ?? [];
+        if ($token === '' || !is_array($tokens) || !isset($tokens[$token])) {
+            return false;
+        }
+        unset($tokens[$token]);
+        $_SESSION[$this->key . '_play'] = $tokens;
+        return true;
+    }
+
+    private string $playToken = '';
+
+    /** 結果のフォームに入れる hidden の入力欄（views/game.php で使う） */
+    public function playField(): string
+    {
+        return '<input type="hidden" name="play" value="' . e($this->playToken) . '">';
+    }
+
     /** ゲーム終了時に JavaScript から送られてくる結果 */
     private function end(): never
     {
+        if (!$this->usePlayToken(input('play'))) {
+            flash('error', '結果を受け取れませんでした。ゲームの画面を開き直して、もう一度遊んでください。');
+            redirect($this->cfg['path']);
+        }
         $int = static fn(string $k, int $min, int $max): int|false =>
             filter_var(input($k), FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
         $score = $int('score', 0, $this->cfg['maxScore']);

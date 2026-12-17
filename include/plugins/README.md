@@ -226,5 +226,5 @@ git clone https://github.com/PHPRESS/Plg_puzzle.git puzzle
 
 ミニゲームのプラグインは、本体の `MiniGame` クラス（`include/lib/MiniGame.php`）を使えます。
 ゲームの画面（`views/game.php`）と `assets/game.js` を用意し、ゲームが終わったら `score`・`stage`・`gametime`（秒）を
-`{path}/end` に POST するだけで、結果画面・今月／これまでのランキング・サイドバーのウィジェットが使えます。
+`{path}/end` に POST するだけで（フォームには `<?= $g->playField() ?>` を入れる。画面を開くたびに出す使い捨てのトークンで、1 回の表示につき結果を 1 回だけ送れる）、結果画面・今月／これまでのランキング・サイドバーのウィジェットが使えます。
 ランキングには、ログインしていない人も名前を入れて記録できます。設定の項目は `MiniGame` のコメントを参照してください。
